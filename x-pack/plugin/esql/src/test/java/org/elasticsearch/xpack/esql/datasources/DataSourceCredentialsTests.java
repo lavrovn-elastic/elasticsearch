@@ -98,6 +98,25 @@ public class DataSourceCredentialsTests extends ESTestCase {
         assertThat(out.get("secret_access_key"), equalTo(canary));
     }
 
+    public void testSecretsNestedUnderDatasourceKeyAreDecrypted() throws IOException {
+        String canary = "pw_" + randomAlphaOfLength(8);
+        Map<String, Object> datasource = new HashMap<>();
+        datasource.put("url", "https://clickhouse.example.test:8443");
+        datasource.put("password", encryptedSecret(canary));
+        Map<String, Object> input = new HashMap<>();
+        input.put(ExternalSourceResolver.DATASOURCE_CONFIG_KEY, datasource);
+        input.put("schema_resolution", "union_by_name");
+
+        Map<String, Object> out = credentials.decryptInPlace(input);
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> decrypted = (Map<String, Object>) out.get(ExternalSourceResolver.DATASOURCE_CONFIG_KEY);
+        assertThat(decrypted.get("password"), equalTo(canary));
+        assertThat(decrypted.get("url"), equalTo("https://clickhouse.example.test:8443"));
+        assertThat(out.get("schema_resolution"), equalTo("union_by_name"));
+        assertThat("the input map must not be modified", datasource.get("password"), instanceOf(EncryptedData.class));
+    }
+
     public void testMultipleEncryptedBlobsAreEachDecrypted() throws IOException {
         String akCanary = "ak_" + randomAlphaOfLength(8);
         String skCanary = "sk_" + randomAlphaOfLength(12);

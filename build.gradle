@@ -654,6 +654,7 @@ tasks.register("checkBuildLogic").configure {
     ':x-pack:plugin:esql-datasource-azure',
     ':x-pack:plugin:esql-datasource-brotli',
     ':x-pack:plugin:esql-datasource-bzip2',
+    ':x-pack:plugin:esql-datasource-clickhouse',
     ':x-pack:plugin:esql-datasource-compression-libs',
     ':x-pack:plugin:esql-datasource-csv',
     ':x-pack:plugin:esql-datasource-gcs',

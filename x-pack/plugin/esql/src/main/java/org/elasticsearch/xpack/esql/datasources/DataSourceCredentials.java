@@ -43,9 +43,23 @@ public final class DataSourceCredentials {
             Object value = entry.getValue();
             if (value instanceof EncryptedData encrypted) {
                 result.put(entry.getKey(), decryptValue(encrypted, encryptionService));
+            } else if (ExternalSourceResolver.DATASOURCE_CONFIG_KEY.equals(entry.getKey()) && value instanceof Map<?, ?> datasource) {
+                result.put(entry.getKey(), decryptNested(datasource));
             } else {
                 result.put(entry.getKey(), value);
             }
+        }
+        return result;
+    }
+
+    private Map<String, Object> decryptNested(Map<?, ?> nested) {
+        Map<String, Object> result = new HashMap<>(nested.size());
+        for (Map.Entry<?, ?> entry : nested.entrySet()) {
+            Object value = entry.getValue();
+            result.put(
+                String.valueOf(entry.getKey()),
+                value instanceof EncryptedData encrypted ? decryptValue(encrypted, encryptionService) : value
+            );
         }
         return result;
     }

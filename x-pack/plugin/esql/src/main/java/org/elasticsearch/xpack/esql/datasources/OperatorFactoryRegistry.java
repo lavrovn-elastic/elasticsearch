@@ -117,6 +117,10 @@ public class OperatorFactoryRegistry {
         return sourceType != null && sourceFactories.get(sourceType) instanceof FileSourceFactory;
     }
 
+    public boolean isConnectorFactory(String sourceType) {
+        return sourceType != null && sourceFactories.get(sourceType) instanceof ConnectorFactory;
+    }
+
     public Map<String, ExternalSourceFactory> sourceFactories() {
         return sourceFactories;
     }
